@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#000000" />
+<title>Kasa</title>
+<style>
+  :root {
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+    --bg: #000000;
+    --surface: #0F0F12;
+    --surface-2: #17171B;
+    --surface-3: #222228;
+    --border: rgba(255,255,255,0.09);
+    --border-strong: rgba(255,255,255,0.18);
+    --text: #FFFFFF;
+    --text-soft: #D6D6DC;
+    --text-muted: #8E8E98;
+    --text-faint: #5C5C66;
+    --accent: #FFFFFF;
+    --accent-ink: #000000;
+    --pos: #6EE7B7;
+    --pos-soft: rgba(110,231,183,0.13);
+    --neg: #F87171;
+    --neg-soft: rgba(248,113,113,0.13);
+    --warn: #FCD34D;
+    --warn-soft: rgba(252,211,77,0.13);
+    --rail: rgba(255,255,255,0.11);
+    --safe-top: env(safe-area-inset-top, 20px);
+    --safe-bot: env(safe-area-inset-bottom, 20px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  input, select, textarea { user-select: text; font-family: inherit; }
+  .num { font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.01em; }
+  .pos { color: var(--pos); }
+  .neg { color: var(--neg); }
+  .warn { color: var(--warn); }
+
+  /* App Frame */
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    background: var(--bg);
+  }
+
+  /* Header */
+  .header {
+    padding: calc(var(--safe-top) + 10px) 18px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(0,0,0,0.88);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .header-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .icon-circle svg { width: 18px; height: 18px; }
+  .icon-circle.primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  /* Scroll Body */
+  .body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px 16px calc(var(--safe-bot) + 84px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Bottom Tab Bar */
+  .tabbar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: rgba(12,12,14,0.92);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-top: 1px solid var(--border);
+    padding: 8px 8px calc(var(--safe-bot) + 4px);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    z-index: 50;
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-faint);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 500;
+    padding: 4px 0;
+    cursor: pointer;
+  }
+
+  .tab-btn svg { width: 22px; height: 22px; }
+  .tab-btn.active { color: var(--text); }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+  }
+
+  .card.hero {
+    background: linear-gradient(155deg, #1A1A20 0%, #0E0E12 100%);
+    border-color: var(--border-strong);
+    padding: 20px 18px;
+  }
+
+  .hero-label {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .hero-val {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin: 8px 0 6px;
+  }
+
+  .hero-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .dot-white { background: #fff; }
+  .dot-pos { background: var(--pos); }
+  .dot-neg { background: var(--neg); }
+  .dot-warn { background: var(--warn); }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .kpi-mini {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 13px 14px;
+  }
+
+  .kpi-mini-label { font-size: 11.5px; color: var(--text-muted); }
+  .kpi-mini-val { font-size: 19px; font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; }
+  .kpi-mini-sub { font-size: 11px; color: var(--text-faint); margin-top: 2px; }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .sec-title { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
+  .sec-sub { font-size: 12px; color: var(--text-muted); }
+
+  /* Buttons */
+  .btn {
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: inherit;
+  }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+  .btn-ghost { background: transparent; color: var(--text-muted); padding: 0 8px; }
+  .btn-danger { background: var(--neg-soft); color: var(--neg); }
+  .btn-sm { height: 32px; padding: 0 11px; font-size: 12.5px; border-radius: 9px; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-row .btn { flex: 1; }
+
+  /* List Rows */
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .row:first-child { padding-top: 0; }
+  .row:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .row-title { font-size: 14px; font-weight: 550; }
+  .row-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 550;
+    background: var(--surface-3);
+    color: var(--text-soft);
+  }
+  .pill-pos { background: var(--pos-soft); color: var(--pos); }
+  .pill-neg { background: var(--neg-soft); color: var(--neg); }
+  .pill-warn { background: var(--warn-soft); color: var(--warn); }
+
+  /* Progress */
+  .track {
+    width: 100%;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--rail);
+    overflow: hidden;
+  }
+  .fill { height: 100%; border-radius: 99px; background: var(--accent); }
+  .fill.pos { background: var(--pos); }
+  .fill.neg { background: var(--neg); }
+  .fill.warn { background: var(--warn); }
+
+  /* Credit Card Visual */
+  .cc-card {
+    background: linear-gradient(145deg, #212127 0%, #0E0E12 100%);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 18px;
+    padding: 18px;
+    color: #fff;
+  }
+  .cc-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .cc-chip { width: 32px; height: 22px; border-radius: 5px; background: linear-gradient(135deg,#EAEAEF,#8E8E98); }
+  .cc-bal { font-size: 26px; font-weight: 700; letter-spacing: -0.025em; margin: 14px 0 4px; }
+  .cc-meta-row { display: flex; justify-content: space-between; font-size: 11.5px; color: rgba(255,255,255,0.65); }
+
+  /* Filter Pills / Segments */
+  .seg {
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .seg button {
+    flex: 1;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 550;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .seg button.active { background: var(--surface-3); color: var(--text); }
+
+  .input, .select, textarea {
+    width: 100%;
+    height: 44px;
+    padding: 0 13px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+  }
+  textarea { height: 74px; padding: 11px 13px; resize: none; }
+  .input:focus, .select:focus, textarea:focus { border-color: var(--accent); }
+
+  /* Bank Group Header */
+  .bank-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .bank-mono {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--surface-3);
+    border: 1px solid var(--border-strong);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+  }
+
+  /* Bottom Sheet Modal */
+  .backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: flex-end;
+    z-index: 120;
+  }
+  .backdrop.open { display: flex; }
+
+  .sheet {
+    width: 100%;
+    max-height: 88dvh;
+    background: #121216;
+    border-top: 1px solid var(--border-strong);
+    border-radius: 22px 22px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUp 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .sheet-grab { width: 38px; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.22); margin: 10px auto 4px; }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 18px 12px; border-bottom: 1px solid var(--border); }
+  .sheet-title { font-size: 16.5px; font-weight: 650; }
+  .sheet-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .sheet-foot { padding: 12px 18px calc(var(--safe-bot) + 12px); border-top: 1px solid var(--border); display: flex; gap: 8px; }
+  .sheet-foot .btn { flex: 1; height: 46px; font-size: 15px; }
+
+  .field label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; font-weight: 500; }
+  .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: calc(var(--safe-top) + 12px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--accent);
+    color: var(--accent-ink);
+    padding: 9px 16px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 180ms ease;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .demo-banner {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-soft);
+  }
+  .empty { text-align: center; padding: 36px 20px; color: var(--text-muted); background: var(--surface); border: 1px dashed var(--border-strong); border-radius: 16px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div>
+      <h1 id="page-title">Kasa</h1>
+      <div class="header-sub" id="page-sub">Kişisel Finans</div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-circle" id="btn-settings" aria-label="Ayarlar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button class="icon-circle primary" id="btn-add" aria-label="Ekle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="body" id="root"></main>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-tab="overview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Özet</span>
+    </button>
+    <button class="tab-btn" data-tab="incoming">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14"/></svg>
+      <span>Gelen</span>
+    </button>
+    <button class="tab-btn" data-tab="debts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+      <span>Borçlar</span>
+    </button>
+    <button class="tab-btn" data-tab="cards">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></svg>
+      <span>Kartlar</span>
+    </button>
+    <button class="tab-btn" data-tab="kmh">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+      <span>Avans</span>
+    </button>
+  </nav>
+</div>
+
+<div class="backdrop" id="backdrop">
+  <div class="sheet">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <div class="sheet-title" id="sheet-title">Ekle</div>
+      <button class="btn btn-ghost btn-sm" id="sheet-close">Kapat</button>
+    </div>
+    <form id="sheet-form" style="display:flex;flex-direction:column;overflow:hidden;flex:1;">
+      <div class="sheet-body" id="sheet-body"></div>
+      <div class="sheet-foot">
+        <button type="button" class="btn btn-secondary" id="sheet-cancel">Vazgeç</button>
+        <button type="submit" class="btn btn-primary" id="sheet-submit">Kaydet</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast">Kaydedildi</div>
+
+<script>
+(() => {
+  const MONTHS_TR = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+  const MONTHS_FULL = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  const DEFAULT_BANKS = ['Garanti BBVA','İş Bankası','Yapı Kredi','Akbank','Ziraat Bankası','QNB','Enpara','DenizBank','VakıfBank','Halkbank'];
+
+  const todayISO = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  };
+  const monthOffsetISO = (off, day=15) => {
+    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth()+off);
+    const maxD = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+    d.setDate(Math.min(day, maxD));
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  };
+  const currentYM = () => todayISO().slice(0,7);
+  const uid = () => 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7);
+  const fmtTRY = (v) => (Number(v)||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ₺';
+  const fmtTRY0 = (v) => Math.round(Number(v)||0).toLocaleString('tr-TR') + ' ₺';
+  const fmtDate = (iso) => {
+    if (!iso) return '—';
+    const [y,m,d] = iso.split('-');
+    return `${Number(d)} ${MONTHS_TR[Number(m)-1]||m}`;
+  };
+  const esc = (s) => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  const mono = (n) => {
+    const p = (n||'BK').trim().split(/\s+/);
+    return p.length>=2 ? (p[0][0]+p[1][0]).toUpperCase() : (n||'BK').slice(0,2).toUpperCase();
+  };
+
+  const sampleData = () => ({
+    version: 1, theme: 'dark', heroMode: 'net', isDemo: true,
+    banks: [...DEFAULT_BANKS],
+    incoming: [
+      { id: uid(), date: monthOffsetISO(0,1), source: 'Aylık Maaş', amount: 68500, bank: 'Garanti BBVA', category: 'Maaş', note: '' },
+      { id: uid(), date: monthOffsetISO(0,14), source: 'Kira Geliri', amount: 16000, bank: 'İş Bankası', category: 'Kira', note: '' },
+      { id: uid(), date: monthOffsetISO(0,18), source: 'Freelance İş', amount: 18500, bank: 'Enpara', category: 'Freelance', note: '' }
+    ],
+    incomes: [
+      { id: uid(), title: 'Aylık Maaş', amount: 68500, bank: 'Garanti BBVA', dayOfMonth: 1, category: 'Maaş', receivedThisMonth: true },
+      { id: uid(), title: 'Kira Geliri', amount: 16000, bank: 'İş Bankası', dayOfMonth: 14, category: 'Kira', receivedThisMonth: true },
+      { id: uid(), title: 'Danışmanlık', amount: 15000, bank: 'Enpara', dayOfMonth: 28, category: 'Ek Gelir', receivedThisMonth: false }
+    ],
+    debts: [
+      { id: uid(), title: 'İhtiyaç Kredisi', creditor: 'İş Bankası', type: 'Kredi', total: 45000, paid: 15000, dueDate: monthOffsetISO(0,25), bank: 'İş Bankası', note: '4. taksit' },
+      { id: uid(), title: 'Ev Kirası', creditor: 'Ev Sahibi', type: 'Fatura', total: 24000, paid: 0, dueDate: monthOffsetISO(0,29), bank: 'Garanti BBVA', note: '' },
+      { id: uid(), title: 'Mehmet Kaya', creditor: 'Mehmet Kaya', type: 'Kişisel Borç', total: 12000, paid: 4000, dueDate: monthOffsetISO(1,10), bank: 'Enpara', note: '' }
+    ],
+    cards: [
+      { id: uid(), bank: 'Garanti BBVA', name: 'Bonus Platinum', last4: '4821', limit: 120000, debt: 34850, cutDay: 18, dueDay: 28, minRate: 20 },
+      { id: uid(), bank: 'Yapı Kredi', name: 'World Card', last4: '9104', limit: 85000, debt: 19200, cutDay: 12, dueDay: 22, minRate: 20 }
+    ],
+    kmh: [
+      { id: uid(), bank: 'Garanti BBVA', accountName: 'Avans Hesap', limit: 40000, used: 14500, interestRate: 4.5, dueDay: 28, installments: [] },
+      { id: uid(), bank: 'İş Bankası', accountName: 'Ek Hesap', limit: 30000, used: 6200, interestRate: 4.5, dueDay: 30, installments: [] },
+      { id: uid(), bank: 'Akbank', accountName: 'Artı Para', limit: 25000, used: 9800, interestRate: 4.75, dueDay: 25, installments: [] }
+    ]
+  });
+
+  const emptyData = () => ({
+    version: 1, theme: 'dark', heroMode: 'net', isDemo: false,
+    banks: [...DEFAULT_BANKS], incoming: [], incomes: [], debts: [], cards: [], kmh: []
+  });
+
+  let state = sampleData();
+  let tab = 'overview';
+  let debtFilter = 'UNPAID';
+
+  const hasNative = () => window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.kasaBridge;
+  const postNative = (m) => { if (hasNative()) window.webkit.messageHandlers.kasaBridge.postMessage(m); };
+  const haptic = (style='light') => postNative({ action: 'haptic', style });
+
+  const persist = () => {
+    const json = JSON.stringify(state);
+    if (hasNative()) postNative({ action: 'save', payload: json });
+    else try { localStorage.setItem('kasa_ios_v1', json); } catch(_){}
+  };
+
+  const toast = (msg) => {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2100);
+  };
+  window.__kasaToast = toast;
+
+  window.__kasaOnLoad = (jsonStr) => {
+    if (jsonStr && jsonStr !== 'null') {
+      try {
+        const p = JSON.parse(jsonStr);
+        if (p && typeof p === 'object') {
+          state = Object.assign(emptyData(), p);
+          if (!Array.isArray(state.banks) || !state.banks.length) state.banks = [...DEFAULT_BANKS];
+        }
+      } catch(_){}
+    } else {
+      state = sampleData();
+      persist();
+    }
+    render();
+  };
+
+  window.__kasaOnImport = (jsonStr) => {
+    try {
+      const p = JSON.parse(jsonStr);
+      if (p && Array.isArray(p.incoming) && Array.isArray(p.debts)) {
+        state = Object.assign(emptyData(), p);
+        persist(); render(); toast('Yedek geri yüklendi'); haptic('medium');
+      } else toast('Geçersiz yedek dosyası');
+    } catch(_) { toast('Dosya okunamadı'); }
+  };
+
+  const calc = () => {
+    const ym = currentYM();
+    const incM = state.incoming.filter(i => (i.date||'').startsWith(ym)).reduce((s,i)=>s+(Number(i.amount)||0),0);
+    const planned = state.incomes.reduce((s,i)=>s+(Number(i.amount)||0),0);
+    const pending = state.incomes.filter(i=>!i.receivedThisMonth).reduce((s,i)=>s+(Number(i.amount)||0),0);
+    const debtsRem = state.debts.reduce((s,d)=>s+Math.max(0,(Number(d.total)||0)-(Number(d.paid)||0)),0);
+    const cardsDebt = state.cards.reduce((s,c)=>s+(Number(c.debt)||0),0);
+    const cardsLim = state.cards.reduce((s,c)=>s+(Number(c.limit)||0),0);
+    const kmhUsed = state.kmh.reduce((s,k)=>s+(Number(k.used)||0),0);
+    const kmhLim = state.kmh.reduce((s,k)=>s+(Number(k.limit)||0),0);
+    const kmhInt = state.kmh.reduce((s,k)=>s+(Number(k.used)||0)*((Number(k.interestRate)||0)/100)*1.30,0);
+    let kmhInstM = 0;
+    state.kmh.forEach(k => (k.installments||[]).forEach(ins => {
+      if ((Number(ins.count)||0) > (Number(ins.paidCount)||0)) kmhInstM += Number(ins.monthly)||0;
+    }));
+    const totalDebt = debtsRem + cardsDebt + kmhUsed;
+    const net = incM - totalDebt;
+    const forecast = incM + pending - totalDebt;
+    return { incM, planned, pending, debtsRem, cardsDebt, cardsLim, kmhUsed, kmhLim, kmhInt, kmhInstM, totalDebt, net, forecast };
+  };
+
+  // Bottom Sheet
+  let onSheetSubmit = null;
+  const openSheet = (title, bodyHTML, submitText, cb) => {
+    document.getElementById('sheet-title').textContent = title;
+    document.getElementById('sheet-body').innerHTML = bodyHTML;
+    document.getElementById('sheet-submit').textContent = submitText || 'Kaydet';
+    onSheetSubmit = cb;
+    document.getElementById('backdrop').classList.add('open');
+  };
+  const closeSheet = () => {
+    document.getElementById('backdrop').classList.remove('open');
+    onSheetSubmit = null;
+  };
+  document.getElementById('sheet-close').onclick = closeSheet;
+  document.getElementById('sheet-cancel').onclick = closeSheet;
+  document.getElementById('backdrop').onclick = (e) => { if (e.target.id === 'backdrop') closeSheet(); };
+  document.getElementById('sheet-form').onsubmit = (e) => {
+    e.preventDefault();
+    if (onSheetSubmit) {
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      if (onSheetSubmit(data) !== false) closeSheet();
+    }
+  };
+  const bankOpts = (sel) => state.banks.map(b => `<option value="${esc(b)}" ${b===sel?'selected':''}>${esc(b)}</option>`).join('');
+
+  const bindPreview = (cur, mode='sub') => {
+    const inp = document.querySelector('#sheet-body input[name="amount"]');
+    const out = document.getElementById('after-val');
+    if (!inp || !out) return;
+    const u = () => {
+      const v = parseFloat(inp.value) || 0;
+      out.textContent = fmtTRY(mode==='add' ? cur + v : Math.max(0, cur - v));
+    };
+    inp.addEventListener('input', u); u();
+  };
+
+  // Modals
+  const mIncoming = () => openSheet('Gelen Para Ekle', `
+    <div class="f-row">
+      <div class="field"><label>Tarih</label><input class="input" type="date" name="date" required value="${todayISO()}"/></div>
+      <div class="field"><label>Tutar (₺)</label><input class="input num" type="number" step="0.01" inputmode="decimal" name="amount" required placeholder="0,00"/></div>
+    </div>
+    <div class="field"><label>Kimden / Kaynak</label><input class="input" type="text" name="source" required placeholder="Örn: Maaş, Ahmet"/></div>
+    <div class="f-row">
+      <div class="field"><label>Banka</label><select class="select" name="bank">${bankOpts()}</select></div>
+      <div class="field"><label>Kategori</label><select class="select" name="category"><option>Maaş</option><option>Freelance</option><option>Kira</option><option>Transfer</option><option>Diğer</option></select></div>
+    </div>
+    <div class="field"><label>Not</label><textarea name="note" placeholder="İsteğe bağlı..."></textarea></div>
+  `, 'Kaydet', (d) => {
+    state.incoming.unshift({ id: uid(), date: d.date, source: d.source.trim(), amount: parseFloat(d.amount)||0, bank: d.bank, category: d.category, note: (d.note||'').trim() });
+    persist(); render(); toast('Gelen para eklendi'); haptic('medium');
+  });
+
+  const mDebt = () => openSheet('Borç Ekle', `
+    <div class="field"><label>Açıklama</label><input class="input" type="text" name="title" required placeholder="Örn: Ev Kirası, Kredi"/></div>
+    <div class="f-row">
+      <div class="field"><label>Kime / Kurum</label><input class="input" type="text" name="creditor" required placeholder="Örn: İş Bankası"/></div>
+      <div class="field"><label>Tür</label><select class="select" name="type"><option>Kredi</option><option>Kişisel Borç</option><option>Taksit</option><option>Fatura</option><option>Diğer</option></select></div>
+    </div>
+    <div class="f-row">
+      <div class="field"><label>Toplam (₺)</label><input class="input num" type="number" step="0.01" inputmode="decimal" name="total" required/></div>
+      <div class="field"><label>Ödenen (₺)</label><input class="input num" type="number" step="0.01" inputmode="decimal" name="paid" value="0"/></div>
+    </div>
+    <div class="f-row">
+      <div class="field"><label>Vade</label><input class="input" type="date" name="dueDate" required value="${todayISO()}"/></div>
+      <div class="field"><label>Banka</label><select class="select" name="bank">${bankOpts()}</select></div>
+    </div>
+  `, 'Kaydet', (d) => {
+    const tot = parseFloat(d.total)||0;
+    state.debts.push({ id: uid(), title: d.title.trim(), creditor: d.creditor.trim(), type: d.type, total: tot, paid: Math.min(tot, parseFloat(d.paid)||0), dueDate: d.dueDate, bank: d.bank, note: '' });
+    persist(); render(); toast('Borç eklendi'); haptic('medium');
+  });
+
+  const mPayDebt = (d) => {
+    const rem = Math.max(0, (Number(d.total)||0)-(Number(d.paid)||0));
+    openSheet(`Düşür — ${d.title}`, `
+      <div class="f-row">
+        <div class="card" style="padding:12px;"><div class="sec-sub">Kalan</div><div class="num" style="font-size:18px;font-weight:700;">${fmtTRY0(rem)}</div></div>
+        <div class="card" style="padding:12px;border-color:var(--border-strong);"><div class="sec-sub">Düşmüş Hali</div><div class="num pos" id="after-val" style="font-size:18px;font-weight:700;">0,00 ₺</div></div>
+      </div>
+      <div class="field"><label>Düşülecek Tutar (₺)</label><input class="input num" type="number" step="0.01" inputmode="decimal" name="amount" required value="${rem.toFixed(2)}"/></div>
+    `, 'Düş ve Kaydet', (x) => {
+      const amt = parseFloat(x.amount)||0;
+      d.paid = Math.min(Number(d.total)||0, (Number(d.paid)||0)+amt);
+      persist(); render(); toast(`${fmtTRY0(amt)} düşüldü`); haptic('medium');
+    });
+    bindPreview(rem, 'sub');
+  };
+
+  const mCard = () => openSheet('Kredi Kartı Ekle', `
+    <div class="f-row">
+      <div class="field"><label>Banka</label><select class="select" name="bank">${bankOpts()}</select></div>
+      <div class="field"><label>Kart Adı</label><input class="input" type="text" name="name" required placeholder="Bonus Platinum"/></div>
+    </div>
+    <div class="f-row">
+      <div class="field"><label>Son 4 Hane</label><input class="input num" type="text" inputmode="numeric" maxlength="4" name="last4" placeholder="1234"/></div>
+      <div class="field"><label>Asgari (%)</label><input class="input num" type="number" inputmode="numeric" name="minRate" value="20"/></div>
+    </div>
+    <div class="f-row">
+      <div class="field"><label>Limit (₺)</label><input class="input num" type="number" step="0.01" inputmode="decimal" name="limit" required/></div>
+      <div class="field"><label>Güncel Borç (₺)</label><input class="input num" type="number" step="0.01" inputmode="decimal" name="debt" value="0"/></div>
+    </div>
+    <div class="f-row">
+      <div class="field"><label>Kesim Günü</label><input class="input num" type="number" inputmode="numeric" min="1" max="31" name="cutDay" value="15"/></div>
+      <div class="field"><label>Son Ödeme Günü</label><input class="input num" type="number" inputmode="numeric" min="1" max="31" name="dueDay" value="25"/></div>
+    </div>
+  `, 'Kartı Ekle', (d) => {
+    state.cards.push({ id: uid(), bank: d.bank, name: d.name.trim(), last4: (d.last4||'0000').replace(/\D/g,'').slice(-4).padStart(4,'0'), limit: parseFloat(d.limit)||0, debt: parseFloat(d.debt)||0, cutDay: parseInt(d.cutDay)||15, dueDay: parseInt(d.dueDay)||25, minRate: parseFloat(d.minRate)||20 });
+    persist(); render(); toast('Kart eklendi'); haptic('medium');
+  });
+
+  const mCardAct = (c, mode) => {
+    const isPay = mode==='pay', cur = Number(c.debt)||0;
+    openSheet(isPay ? `Karttan Düş — ${c.name}` : `Harcama Ekle — ${c.name}`, `
+      <div class="f-row">
+        <div class="card" style="padding:12px;"><div class="sec-sub">Güncel Borç</div><div class="num" style="font-size:18px;font-weight:700;">${fmtTRY0(cur)}</div></div>
+        <div class="card" style="padding:12px;border-color:var(--border-strong);"><div class="sec-sub">${isPay?'Düşmüş Hali':'Yeni Borç'}</div><div class="num ${isPay?'pos':''}" id="after-val" style="font-size:18px;font-weight:700;">${fmtTRY0(cur)}</div></div>
+      </div>
+      <div class="field"><label>Tutar (₺)</label><input class="input num" type="number" step="0.01" inputmode="decimal" name="amount" required value="${isPay&&cur>0?cur.toFixed(2):''}"/></div>
+    `, isPay ? 'Düş ve Kaydet' : 'Harcama Ekle', (d) => {
+      const a = parseFloat(d.amount)||0;
+      c.debt = isPay ? Math.max(0, cur-a) : cur+a;
+      persist(); render(); toast(isPay ? `${fmtTRY0(a)} düşüldü` : `${fmtTRY0(a)} eklendi`); haptic('medium');
+    });
+    bindPreview(cur, isPay?'sub':'add');
+  };
+
+  const mKmh = () => openSheet('Avans Hesabı (KMH) Ekle', `
+    <div class="f-row">
+      <div class="field"><label>Banka</label><select class="select" name="bank">${bankOpts()}</select></div>
+      <div class="field"><label>Hesap Adı</label><input class="input" type="text" name="accountName" required placeholder="Avans Hesap"/></div>
+    </div>
+    <div class="f-row">
+      <div class="field"><label>Limit (₺)</label><input class="input num" type="number" step="0.01" inputmode="decimal" name="limit" required/></div>
+      <div class="field"><label>Kullanılan (₺)</label><input class="input num" type="number" step="0.01" inputmode="decimal" name="used" value="0"/></div>
+    </div>
+    <div class="f-row">
+      <div class="field"><label>Aylık Faiz (%)</label><input class="input num" type="number" step="0.01" inputmode="decimal" name="interestRate" value="4.5"/></div>
+      <div class="field"><label>Son Ödeme Günü</label><input class="input num" type="number" inputmode="numeric" name="dueDay" value="28"/></div>
+    </div>
+  `, 'Kaydet', (d) => {
+    const lim = parseFloat(d.limit)||0;
+    state.kmh.push({ id: uid(), bank: d.bank, accountName: d.accountName.trim(), limit: lim, used: Math.min(lim, parseFloat(d.used)||0), interestRate: parseFloat(d.interestRate)||4.5, dueDay: parseInt(d.dueDay)||28, installments: [] });
+    persist(); render(); toast('Avans hesabı eklendi'); haptic('medium');
+  });
+
+  const mKmhAct = (acc, mode) => {
+    const isRep = mode==='repay', cur = Number(acc.used)||0;
+    openSheet(isRep ? `Kapat — ${acc.bank}` : `Kullan — ${acc.bank}`, `
+      <div class="f-row">
+        <div class="card" style="padding:12px;"><div class="sec-sub">Eksideki</div><div class="num" style="font-size:18px;font-weight:700;">${cur>0?'-':''}${fmtTRY0(cur)}</div></div>
+        <div class="card" style="padding:12px;border-color:var(--border-strong);"><div class="sec-sub">${isRep?'Düşmüş Hali':'Yeni Kullanım'}</div><div class="num ${isRep?'pos':'warn'}" id="after-val" style="font-size:18px;font-weight:700;">${fmtTRY0(cur)}</div></div>
+      </div>
+      <div class="field"><label>Tutar (₺)</label><input class="input num" type="number" step="0.01" inputmode="decimal" name="amount" required value="${isRep&&cur>0?cur.toFixed(2):''}"/></div>
+    `, isRep ? 'Düş ve Kaydet' : 'Kullan', (d) => {
+      const a = parseFloat(d.amount)||0;
+      acc.used = isRep ? Math.max(0, cur-a) : Math.min(Number(acc.limit)||Infinity, cur+a);
+      persist(); render(); toast(isRep ? `${fmtTRY0(a)} kapatıldı` : `${fmtTRY0(a)} kullanıldı`); haptic('medium');
+    });
+    bindPreview(cur, isRep?'sub':'add');
+  };
+
+  const mKmhInst = (acc) => {
+    openSheet(`Taksit Ekle — ${acc.bank}`, `
+      <div class="field"><label>Açıklama</label><input class="input" type="text" name="title" required placeholder="Örn: Taksitli Ek Hesap"/></div>
+      <div class="f-row">
+        <div class="field"><label>Toplam (₺)</label><input class="input num" type="number" step="0.01" inputmode="decimal" name="total" id="i-tot" required/></div>
+        <div class="field"><label>Taksit Sayısı</label><input class="input num" type="number" inputmode="numeric" min="2" max="36" name="count" id="i-cnt" value="6"/></div>
+      </div>
+      <div class="field"><label>Aylık Taksit (₺)</label><input class="input num" type="number" step="0.01" inputmode="decimal" name="monthly" id="i-mon" required/></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-soft);">
+        <input type="checkbox" name="addToUsed" checked style="width:18px;height:18px;accent-color:#fff;"/> Tutarı eksideki borca ekle
+      </label>
+    `, 'Taksiti Kaydet', (d) => {
+      if (!Array.isArray(acc.installments)) acc.installments = [];
+      const tot = parseFloat(d.total)||0, cnt = Math.max(2, parseInt(d.count)||2), mon = parseFloat(d.monthly)||(tot/cnt);
+      acc.installments.push({ id: uid(), title: d.title.trim(), total: tot, count: cnt, paidCount: 0, monthly: mon });
+      if (d.addToUsed === 'on') acc.used = Math.min(Number(acc.limit)||Infinity, (Number(acc.used)||0)+tot);
+      persist(); render(); toast(`${cnt} taksit eklendi`); haptic('medium');
+    });
+    const tEl = document.getElementById('i-tot'), cEl = document.getElementById('i-cnt'), mEl = document.getElementById('i-mon');
+    const calcM = () => { const tv=parseFloat(tEl.value)||0, cv=Math.max(1,parseInt(cEl.value)||1); if (tv>0) mEl.value=(tv/cv).toFixed(2); };
+    tEl.addEventListener('input', calcM); cEl.addEventListener('input', calcM);
+  };
+
+  // Views
+  const renderOverview = () => {
+    const t = calc();
+    const mode = state.heroMode || 'net';
+    const [y,m] = currentYM().split('-');
+    let hLabel = 'Bu Ay Gelen / Borç Farkı', hVal = t.net, hPre = hVal>=0?'+':'', hMeta = `Gelen ${fmtTRY0(t.incM)} − Borç ${fmtTRY0(t.totalDebt)}`, hDot = hVal>=0?'dot-pos':'dot-neg';
+    if (mode === 'debt') {
+      hLabel = 'Toplam Borç Yükü'; hVal = t.totalDebt; hPre = ''; hDot = hVal>0?'dot-neg':'dot-pos';
+      hMeta = `Kart ${fmtTRY0(t.cardsDebt)} • KMH ${fmtTRY0(t.kmhUsed)} • Borç ${fmtTRY0(t.debtsRem)}`;
+    } else if (mode === 'forecast') {
+      hLabel = 'Ay Sonu Tahmini Durum'; hVal = t.forecast; hPre = hVal>=0?'+':''; hDot = hVal>=0?'dot-pos':'dot-neg';
+      hMeta = `Gelen + Beklenen (${fmtTRY0(t.incM+t.pending)}) − Borç`;
+    }
+
+    const bankMap = {};
+    const eb = b => bankMap[b] || (bankMap[b]={inc:0,card:0,kmh:0});
+    state.incoming.filter(i=>(i.date||'').startsWith(currentYM())).forEach(i=>eb(i.bank).inc+=Number(i.amount)||0);
+    state.cards.forEach(c=>eb(c.bank).card+=Number(c.debt)||0);
+    state.kmh.forEach(k=>eb(k.bank).kmh+=Number(k.used)||0);
+    const banks = Object.entries(bankMap).filter(([,v])=>v.inc+v.card+v.kmh>0);
+
+    const upcoming = [];
+    state.debts.forEach(d => { const r=(Number(d.total)||0)-(Number(d.paid)||0); if(r>0) upcoming.push({kind:'debt',id:d.id,title:d.title,sub:d.creditor,date:d.dueDate,amt:r}); });
+    state.cards.forEach(c => { if(Number(c.debt)>0) upcoming.push({kind:'card',id:c.id,title:`${c.bank} ${c.name}`,sub:`Son ödeme günü: ${c.dueDay}`,date:monthOffsetISO(0,c.dueDay),amt:Number(c.debt)}); });
+    upcoming.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+
+    return {
+      title: 'Kasa',
+      sub: `${MONTHS_FULL[Number(m)-1]} ${y}`,
+      html: `
+        ${state.isDemo ? `<div class="demo-banner"><span>Örnek veriler aktif</span><button class="btn btn-secondary btn-sm" onclick="window.__clearDemo()">Temizle</button></div>` : ''}
+        <div class="card hero">
+          <div class="hero-label"><span>${hLabel}</span><span class="dot dot-white"></span></div>
+          <div class="hero-val num">${hPre}${fmtTRY(hVal)}</div>
+          <div class="hero-meta"><span class="dot ${hDot}"></span>${hMeta}</div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-mini"><div class="kpi-mini-label">Bu Ay Gelen</div><div class="kpi-mini-val num pos">${fmtTRY0(t.incM)}</div><div class="kpi-mini-sub">Beklenen: ${fmtTRY0(t.pending)}</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Toplam Borç</div><div class="kpi-mini-val num">${fmtTRY0(t.totalDebt)}</div><div class="kpi-mini-sub">Taksit: ${fmtTRY0(t.kmhInstM)}/ay</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Kredi Kartları</div><div class="kpi-mini-val num">${fmtTRY0(t.cardsDebt)}</div><div class="kpi-mini-sub">Limit: ${fmtTRY0(t.cardsLim)}</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Avans (KMH)</div><div class="kpi-mini-val num warn">${fmtTRY0(t.kmhUsed)}</div><div class="kpi-mini-sub">Faiz ~${fmtTRY0(t.kmhInt)}/ay</div></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head"><span class="sec-title">Yaklaşan Ödemeler</span><span class="sec-sub">${upcoming.length} adet</span></div>
+          ${upcoming.length===0 ? `<div class="row-sub">Bekleyen ödeme yok.</div>` : upcoming.slice(0,5).map(u=>`
+            <div class="row">
+              <div><div class="row-title">${esc(u.title)}</div><div class="row-sub">${esc(u.sub)} • ${fmtDate(u.date)}</div></div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="num" style="font-weight:650;">${fmtTRY0(u.amt)}</span>
+                <button class="btn btn-secondary btn-sm" onclick="window.__quickPay('${u.kind}','${u.id}')">− Düşür</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="card">
+          <div class="sec-head"><span class="sec-title">Banka Bazlı Düşmüş Özet</span></div>
+          ${banks.length===0 ? `<div class="row-sub">Banka hareketi yok.</div>` : banks.map(([name,v])=>{
+            const net = v.inc - v.card - v.kmh;
+            return `<div class="row">
+              <div><div class="row-title">${esc(name)}</div><div class="row-sub num">Kart: ${fmtTRY0(v.card)} • KMH: ${fmtTRY0(v.kmh)}</div></div>
+              <div class="num ${net>=0?'pos':'neg'}" style="font-weight:650;">${net>=0?'+':''}${fmtTRY0(net)}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      `
+    };
+  };
+
+  const renderIncoming = () => {
+    const list = [...state.incoming].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    const sum = list.reduce((s,i)=>s+(Number(i.amount)||0),0);
+    return {
+      title: 'Gelen Paralar',
+      sub: `Toplam: ${fmtTRY(sum)}`,
+      html: list.length===0 ? `<div class="empty">Henüz gelen para yok.<br/><br/><button class="btn btn-primary" onclick="window.__add()">+ İlk Kaydı Ekle</button></div>` : `
+        <div class="card">
+          ${list.map(i=>`
+            <div class="row">
+              <div><div class="row-title">${esc(i.source)}</div><div class="row-sub">${fmtDate(i.date)} • ${esc(i.bank)} • ${esc(i.category)}</div></div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="num pos" style="font-weight:650;">+${fmtTRY0(i.amount)}</span>
+                <button class="btn btn-ghost btn-sm neg" onclick="window.__delInc('${i.id}')">Sil</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `
+    };
+  };
+
+  const renderDebts = () => {
+    const list = state.debts.filter(d => {
+      const rem = (Number(d.total)||0)-(Number(d.paid)||0);
+      return debtFilter==='ALL' ? true : debtFilter==='UNPAID' ? rem>0 : rem<=0;
+    });
+    const totRem = state.debts.reduce((s,d)=>s+Math.max(0,(Number(d.total)||0)-(Number(d.paid)||0)),0);
+    return {
+      title: 'Borçlarım',
+      sub: `Kalan: ${fmtTRY(totRem)}`,
+      html: `
+        <div class="seg">
+          <button class="${debtFilter==='UNPAID'?'active':''}" onclick="window.__setDF('UNPAID')">Ödenmemiş</button>
+          <button class="${debtFilter==='PAID'?'active':''}" onclick="window.__setDF('PAID')">Ödenmiş</button>
+          <button class="${debtFilter==='ALL'?'active':''}" onclick="window.__setDF('ALL')">Tümü</button>
+        </div>
+        ${list.length===0 ? `<div class="empty">Bu görünümde borç yok.</div>` : list.map(d=>{
+          const paid = Number(d.paid)||0, rem = Math.max(0,(Number(d.total)||0)-paid);
+          const pct = Number(d.total)>0 ? Math.round((paid/Number(d.total))*100) : 0;
+          return `<div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+              <div><div class="row-title">${esc(d.title)}</div><div class="row-sub">${esc(d.creditor)} • Vade: ${fmtDate(d.dueDate)}</div></div>
+              <span class="pill">${esc(d.type)}</span>
+            </div>
+            <div class="track" style="margin:10px 0;"><div class="fill ${rem===0?'pos':''}" style="width:${pct}%"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:10px;">
+              <span class="row-sub num">Düşülen: ${fmtTRY0(paid)}</span>
+              <span class="num" style="font-weight:700;">Kalan: ${fmtTRY(rem)}</span>
+            </div>
+            <div class="btn-row">
+              ${rem>0?`<button class="btn btn-primary btn-sm" onclick="window.__quickPay('debt','${d.id}')">− Düşür</button>`:`<span class="pill pill-pos">Ödendi</span>`}
+              <button class="btn btn-danger btn-sm" onclick="window.__delDebt('${d.id}')">Sil</button>
+            </div>
+          </div>`;
+        }).join('')}
+      `
+    };
+  };
+
+  const renderCards = () => {
+    const t = calc();
+    return {
+      title: 'Kredi Kartları',
+      sub: `Toplam Borç: ${fmtTRY(t.cardsDebt)}`,
+      html: state.cards.length===0 ? `<div class="empty">Kredi kartı eklenmemiş.<br/><br/><button class="btn btn-primary" onclick="window.__add()">+ Kart Ekle</button></div>` : state.cards.map(c=>{
+        const lim=Number(c.limit)||0, debt=Number(c.debt)||0, avail=Math.max(0,lim-debt);
+        const pct=lim>0?Math.min(100,Math.round((debt/lim)*100)):0;
+        const minP = debt*((Number(c.minRate)||20)/100);
+        return `<div class="card" style="padding:12px;">
+          <div class="cc-card">
+            <div class="cc-top">
+              <div><div style="font-weight:650;">${esc(c.bank)}</div><div style="font-size:12px;opacity:.65;">${esc(c.name)}</div></div>
+              <div class="cc-chip"></div>
+            </div>
+            <div class="cc-bal num">${fmtTRY(debt)}</div>
+            <div class="cc-meta-row num"><span>•••• ${esc(c.last4)}</span><span>Kullanım %${pct}</span></div>
+          </div>
+          <div class="track" style="margin:12px 2px;"><div class="fill ${pct>80?'neg':pct>55?'warn':''}" style="width:${pct}%"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);padding:0 2px 10px;">
+            <span class="num">Kalan: ${fmtTRY0(avail)}</span>
+            <span class="num">Asgari: ${fmtTRY0(minP)}</span>
+            <span>Son Ödeme: ${c.dueDay}</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-secondary btn-sm" onclick="window.__cardAct('${c.id}','spend')">+ Harcama</button>
+            <button class="btn btn-primary btn-sm" onclick="window.__cardAct('${c.id}','pay')">− Düşür</button>
+            <button class="btn btn-danger btn-sm" onclick="window.__delCard('${c.id}')">Sil</button>
+          </div>
+        </div>`;
+      }).join('')
+    };
+  };
+
+  const renderKMH = () => {
+    const groups = {};
+    state.kmh.forEach(k => (groups[k.bank] ||= []).push(k));
+    const names = Object.keys(groups).sort();
+    const t = calc();
+    return {
+      title: 'Avans Hesapları',
+      sub: `Kullanılan: ${fmtTRY(t.kmhUsed)}`,
+      html: names.length===0 ? `<div class="empty">Avans hesabı (KMH) yok.<br/><br/><button class="btn btn-primary" onclick="window.__add()">+ Avans Ekle</button></div>` : names.map(bank => {
+        const items = groups[bank];
+        const bUsed = items.reduce((s,x)=>s+(Number(x.used)||0),0);
+        return `<div class="card">
+          <div class="bank-head">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="bank-mono">${mono(bank)}</div>
+              <div><div class="row-title">${esc(bank)}</div><div class="row-sub">${items.length} ek hesap</div></div>
+            </div>
+            <div class="num ${bUsed>0?'warn':''}" style="font-weight:700;font-size:16px;">${bUsed>0?'-':''}${fmtTRY0(bUsed)}</div>
+          </div>
+          ${items.map(acc => {
+            const lim=Number(acc.limit)||0, used=Number(acc.used)||0, avail=Math.max(0,lim-used);
+            const pct=lim>0?Math.min(100,Math.round((used/lim)*100)):0;
+            const est = used*((Number(acc.interestRate)||0)/100)*1.30;
+            return `<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                <div><div class="row-title">${esc(acc.accountName)}</div><div class="row-sub num">Faiz %${acc.interestRate} • ~${fmtTRY0(est)}/ay</div></div>
+                <div style="text-align:right;" class="num"><div class="${used>0?'neg':'pos'}" style="font-weight:700;">${used>0?'-':''}${fmtTRY0(used)}</div><div class="row-sub">Kalan: ${fmtTRY0(avail)}</div></div>
+              </div>
+              <div class="track" style="margin-bottom:10px;"><div class="fill ${pct>75?'neg':pct>40?'warn':''}" style="width:${pct}%"></div></div>
+              <div class="btn-row">
+                <button class="btn btn-secondary btn-sm" onclick="window.__kmhInst('${acc.id}')">+ Taksit</button>
+                <button class="btn btn-secondary btn-sm" onclick="window.__kmhAct('${acc.id}','draw')">Kullan</button>
+                <button class="btn btn-primary btn-sm" onclick="window.__kmhAct('${acc.id}','repay')">Kapat</button>
+                <button class="btn btn-danger btn-sm" onclick="window.__delKmh('${acc.id}')">Sil</button>
+              </div>
+              ${(acc.installments||[]).length>0 ? `<div style="margin-top:10px;display:flex;flex-direction:column;gap:6px;">
+                ${(acc.installments||[]).map(ins => {
+                  const pc=Number(ins.paidCount)||0, tc=Math.max(1,Number(ins.count)||1), rc=Math.max(0,tc-pc);
+                  return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <div><div style="font-size:12.5px;font-weight:600;">${esc(ins.title)}</div><div class="row-sub num">${pc}/${tc} • ${fmtTRY0(ins.monthly)}/ay</div></div>
+                    ${rc>0 ? `<button class="btn btn-primary btn-sm" onclick="window.__payInst('${acc.id}','${ins.id}')">− Düşür</button>` : `<span class="pill pill-pos">Bitti</span>`}
+                  </div>`;
+                }).join('')}
+              </div>` : ''}
+            </div>`;
+          }).join('')}
+        </div>`;
+      }).join('')
+    };
+  };
+
+  const renderSettings = () => {
+    const mode = state.heroMode || 'net';
+    return {
+      title: 'Ayarlar',
+      sub: 'Görünüm ve yedekleme',
+      html: `
+        <div class="card">
+          <div class="sec-head"><span class="sec-title">Ana Ekran Kartı Modu</span></div>
+          <div class="seg">
+            <button class="${mode==='net'?'active':''}" onclick="window.__setMode('net')">Net Fark</button>
+            <button class="${mode==='debt'?'active':''}" onclick="window.__setMode('debt')">Toplam Borç</button>
+            <button class="${mode==='forecast'?'active':''}" onclick="window.__setMode('forecast')">Ay Sonu</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-head"><span class="sec-title">Yedekleme (Mac ↔ iPhone)</span></div>
+          <div class="row"><div><div class="row-title">JSON Yedek Paylaş</div><div class="row-sub">AirDrop veya Dosyalar ile kaydedin</div></div><button class="btn btn-primary btn-sm" onclick="window.__expJSON()">Paylaş</button></div>
+          <div class="row"><div><div class="row-title">Yedekten Geri Yükle</div><div class="row-sub">Mac’ten aldığınız .json dosyasını açın</div></div><button class="btn btn-secondary btn-sm" onclick="window.__impJSON()">Yükle</button></div>
+          <div class="row"><div><div class="row-title">CSV Tablo Paylaş</div><div class="row-sub">Gelen paraları dışa aktarın</div></div><button class="btn btn-secondary btn-sm" onclick="window.__expCSV()">Paylaş</button></div>
+          <div class="row"><div><div class="row-title">Tüm Verileri Temizle</div><div class="row-sub">Sıfırdan başlamak için</div></div><button class="btn btn-danger btn-sm" onclick="window.__clearDemo()">Temizle</button></div>
+        </div>
+      `
+    };
+  };
+
+  const render = () => {
+    let r;
+    if (tab==='overview') r = renderOverview();
+    else if (tab==='incoming') r = renderIncoming();
+    else if (tab==='debts') r = renderDebts();
+    else if (tab==='cards') r = renderCards();
+    else if (tab==='kmh') r = renderKMH();
+    else r = renderSettings();
+    document.getElementById('page-title').textContent = r.title;
+    document.getElementById('page-sub').textContent = r.sub;
+    document.getElementById('root').innerHTML = r.html;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab===tab));
+  };
+
+  // Global Actions
+  window.__add = () => {
+    if (tab==='debts') mDebt();
+    else if (tab==='cards') mCard();
+    else if (tab==='kmh') mKmh();
+    else mIncoming();
+  };
+  window.__quickPay = (kind, id) => {
+    if (kind==='debt') { const d=state.debts.find(x=>x.id===id); if(d) mPayDebt(d); }
+    else { const c=state.cards.find(x=>x.id===id); if(c) mCardAct(c,'pay'); }
+  };
+  window.__delInc = (id) => { state.incoming=state.incoming.filter(x=>x.id!==id); persist(); render(); toast('Silindi'); };
+  window.__setDF = (f) => { debtFilter=f; render(); haptic('light'); };
+  window.__delDebt = (id) => { state.debts=state.debts.filter(x=>x.id!==id); persist(); render(); toast('Silindi'); };
+  window.__cardAct = (id,m) => { const c=state.cards.find(x=>x.id===id); if(c) mCardAct(c,m); };
+  window.__delCard = (id) => { state.cards=state.cards.filter(x=>x.id!==id); persist(); render(); toast('Silindi'); };
+  window.__kmhAct = (id,m) => { const k=state.kmh.find(x=>x.id===id); if(k) mKmhAct(k,m); };
+  window.__kmhInst = (id) => { const k=state.kmh.find(x=>x.id===id); if(k) mKmhInst(k); };
+  window.__payInst = (kid,iid) => {
+    const k=state.kmh.find(x=>x.id===kid), ins=k?.installments?.find(x=>x.id===iid);
+    if (!k||!ins) return;
+    ins.paidCount = (Number(ins.paidCount)||0)+1;
+    k.used = Math.max(0,(Number(k.used)||0)-(Number(ins.monthly)||0));
+    persist(); render(); toast('Taksit düşüldü'); haptic('medium');
+  };
+  window.__delKmh = (id) => { state.kmh=state.kmh.filter(x=>x.id!==id); persist(); render(); toast('Silindi'); };
+  window.__setMode = (m) => { state.heroMode=m; persist(); render(); toast('Görünüm güncellendi'); haptic('light'); };
+  window.__clearDemo = () => { state=emptyData(); persist(); render(); toast('Veriler temizlendi'); haptic('medium'); };
+  window.__expJSON = () => {
+    const payload = JSON.stringify(state, null, 2);
+    if (hasNative()) postNative({ action:'exportBackup', payload, filename:`kasa-yedek-${todayISO()}.json` });
+    else toast('iPhone uygulamasında paylaşılır');
+  };
+  window.__impJSON = () => {
+    if (hasNative()) postNative({ action:'importBackup' });
+    else toast('iPhone uygulamasında çalışır');
+  };
+  window.__expCSV = () => {
+    const rows = [['Tarih','Kaynak','Banka','Kategori','Tutar (TL)','Not']];
+    state.incoming.forEach(i=>rows.push([i.date,i.source,i.bank,i.category,String(i.amount).replace('.',','),i.note||'']));
+    const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n');
+    if (hasNative()) postNative({ action:'exportCSV', payload: csv, filename:`kasa-gelen-${todayISO()}.csv` });
+    else toast('iPhone uygulamasında paylaşılır');
+  };
+
+  document.getElementById('btn-add').onclick = window.__add;
+  document.getElementById('btn-settings').onclick = () => { tab='settings'; render(); haptic('light'); };
+  document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => { tab=b.dataset.tab; render(); haptic('light'); });
+
+  if (!hasNative()) {
+    try { const s=localStorage.getItem('kasa_ios_v1'); if(s) state=Object.assign(emptyData(),JSON.parse(s)); } catch(_){}
+  }
+  render();
+})();
+</script>
+</body>
+</html>

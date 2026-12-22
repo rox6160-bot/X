@@ -1,0 +1,23 @@
+name: Build Kasa-iOS.ipa
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build unsigned IPA
+        run: |
+          chmod +x build_ipa.sh
+          ./build_ipa.sh
+
+      - name: Upload Kasa-iOS.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kasa-iOS-IPA
+          path: Kasa-iOS.ipa
